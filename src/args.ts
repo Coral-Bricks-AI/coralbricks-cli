@@ -21,13 +21,14 @@ export function parseArgs(argv: string[]): Parsed {
     const [flag, inline] = a.startsWith('--') && a.includes('=') ? [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)] : [a, undefined]
     const value = () => {
       const v = inline ?? argv[++i]
-      if (v === undefined || v.startsWith('-')) throw new UsageError(`${flag} needs a value.`)
+      if (!v?.trim() || v.startsWith('-')) throw new UsageError(`${flag} needs a value.`)
       return v
     }
     switch (flag) {
       case '-m':
       case '--model':
         p.model = value().replace(/^coralbricks\//, '')
+        if (!p.model.trim()) throw new UsageError(`${flag} needs a value.`)
         break
       case '--api-key':
         p.apiKey = value()

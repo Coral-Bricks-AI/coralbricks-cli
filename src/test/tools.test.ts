@@ -39,6 +39,15 @@ test('args: model prefix, passthrough after --, inline values', () => {
   assert.deepEqual(parseArgs(['launch', 'claude']).positional, ['claude'])
 })
 
+test('args: reject empty option values, including a model prefix without an id', () => {
+  for (const args of [['--model='], ['-m', '  '], ['--model=coralbricks/'], ['--model', 'coralbricks/  ']]) {
+    assert.throws(() => parseArgs(['codex', ...args]), /(-m|--model) needs a value/)
+  }
+  for (const args of [['--api-key='], ['--api-key', '  ']]) {
+    assert.throws(() => parseArgs(['models', ...args]), /--api-key needs a value/)
+  }
+})
+
 test('claude: gateway in the settings file and env, every tier seated, no Anthropic key', async () => {
   const plan = await findTool('cc')!.plan(ctx('glm-5.3-fast', ['-p', 'hi']))
   assert.equal(plan.env.ANTHROPIC_BASE_URL, 'https://inference.coralbricks.ai')
